@@ -1,0 +1,31 @@
+services:
+  chat-backend:
+    build: ./backend
+    container_name: chat-backend
+    volumes:
+      - chat-uploads:/app/uploads
+      - chat-db:/app/db
+    networks:
+      - chat-net
+    restart: unless-stopped
+
+  chat-nginx:
+    image: nginx:alpine
+    container_name: chat-nginx
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - chat-backend
+    networks:
+      - chat-net
+    ports:
+      - "8086:80"
+    restart: unless-stopped
+
+volumes:
+  chat-uploads:
+  chat-db:
+
+networks:
+  chat-net:
